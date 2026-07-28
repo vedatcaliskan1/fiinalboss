@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yönetici Paneli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sunflower:#FFD100;
+    --cream:#FFFBEA;
+    --ink:#241E0C;
+    --ink-soft:#5B5330;
+    --ember-deep:#B93636;
+    --ok:#2F7A4D;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--sunflower);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .panel{
+    width:100%;
+    max-width:420px;
+    background:var(--cream);
+    border-radius:16px;
+    border:1px solid rgba(36,30,12,.12);
+    padding:26px 24px 22px;
+  }
+  .panel.wide{ max-width:600px; }
+  .section-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:17px;
+    margin:28px 0 4px;
+  }
+  .receipt-list{
+    margin-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .receipt-empty{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:10px;
+  }
+  .receipt-item{
+    background:#fff;
+    border:1px solid rgba(36,30,12,.15);
+    border-radius:10px;
+    padding:12px 14px;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+  }
+  .receipt-thumb{
+    width:52px;height:52px;
+    border-radius:8px;
+    object-fit:cover;
+    flex-shrink:0;
+    border:1px solid rgba(36,30,12,.15);
+  }
+  .receipt-thumb-icon{
+    width:52px;height:52px;
+    border-radius:8px;
+    flex-shrink:0;
+    background:var(--sunflower);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:12px;
+    color:var(--ink);
+  }
+  .receipt-info{ flex:1; min-width:0; }
+  .receipt-name{ font-size:14px; font-weight:600; margin:0 0 2px; word-break:break-word; }
+  .receipt-date{ font-size:12px; color:var(--ink-soft); margin:0 0 8px; }
+  .receipt-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .receipt-actions a, .receipt-actions button{
+    font-size:12px;
+    padding:5px 10px;
+    border-radius:6px;
+    border:1px solid rgba(36,30,12,.25);
+    background:transparent;
+    color:var(--ink-soft);
+    cursor:pointer;
+    text-decoration:none;
+  }
+  .receipt-actions .del-btn{
+    color:var(--ember-deep);
+    border-color:rgba(185,54,54,.4);
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:21px;
+    margin:0 0 4px;
+  }
+  .sub{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0 0 18px;
+  }
+  label{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    display:block;
+    margin:14px 0 5px;
+  }
+  input{
+    width:100%;
+    padding:10px 12px;
+    border-radius:9px;
+    border:1px solid rgba(36,30,12,.2);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .btn{
+    width:100%;
+    padding:12px;
+    border-radius:9px;
+    border:none;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    margin-top:18px;
+  }
+  .btn-primary{ background:var(--ink); color:var(--sunflower); }
+  .btn-primary:disabled{ opacity:.6; cursor:not-allowed; }
+  .btn-secondary{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid rgba(36,30,12,.25);
+    margin-top:10px;
+  }
+  .error-msg{
+    color:var(--ember-deep);
+    font-size:13px;
+    margin-top:10px;
+    display:none;
+  }
+  .error-msg.show{ display:block; }
+  .save-msg{
+    color:var(--ok);
+    font-size:13px;
+    margin-top:12px;
+    display:none;
+  }
+  .save-msg.show{ display:block; }
+  #loginView, #panelView{ display:none; }
+  #loginView.active, #panelView.active{ display:block; }
+</style>
+</head>
+<body>
+
+<div class="panel" id="panelRoot">
+
+  <div id="loginView">
+    <h1>Yönetici girişi</h1>
+    <p class="sub">Ödeme bilgilerini düzenlemek için şifreni gir.</p>
+    <label>Şifre</label>
+    <input type="password" id="adminPassInput" placeholder="Şifrenizi girin">
+    <p class="error-msg" id="loginError">Şifre hatalı.</p>
+    <button class="btn btn-primary" id="submitLogin">Giriş yap</button>
+    <a href="./" style="display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--ink-soft);">Ana sayfaya dön</a>
+  </div>
+
+  <div id="panelView">
+    <h1>Ödeme bilgilerini düzenle</h1>
+    <p class="sub">Buradaki değişiklikler siteyi ziyaret eden herkese anında yansır.</p>
+
+    <label>Alıcı Ad Soyad</label>
+    <input type="text" id="in-fullname">
+
+    <label>Alıcı Banka Adı</label>
+    <input type="text" id="in-bank">
+
+    <label>Alıcı IBAN No</label>
+    <input type="text" id="in-iban" placeholder="TR00 0000 0000 0000 0000 0000 00">
+
+    <label>Yönetici şifresini değiştir (boş bırakılırsa aynı kalır)</label>
+    <input type="password" id="in-newpass" placeholder="Yeni şifre">
+
+    <button class="btn btn-primary" id="saveAdmin">Kaydet</button>
+    <p class="save-msg" id="saveMsg">Kaydedildi.</p>
+    <button class="btn btn-secondary" id="logoutBtn">Çıkış yap</button>
+    <a href="./" style="display:block;text-align:center;margin-top:12px;font-size:13px;color:var(--ink-soft);">Siteyi görüntüle</a>
+
+    <p class="section-title">Dekontlar</p>
+    <div class="receipt-list" id="receiptList"></div>
+    <p class="receipt-empty" id="receiptEmpty" style="display:none;">Henüz gönderilen dekont yok.</p>
+  </div>
+
+</div>
+
+<script>
+let adminPassword = null;
+
+function showLogin(){
+  document.getElementById('loginView').classList.add('active');
+  document.getElementById('panelView').classList.remove('active');
+  document.getElementById('panelRoot').classList.remove('wide');
+}
+
+function showPanel(config){
+  document.getElementById('in-fullname').value = config.fullname || '';
+  document.getElementById('in-bank').value = config.bank || '';
+  document.getElementById('in-iban').value = config.iban || '';
+  document.getElementById('in-newpass').value = '';
+  document.getElementById('saveMsg').classList.remove('show');
+  document.getElementById('panelView').classList.add('active');
+  document.getElementById('loginView').classList.remove('active');
+  document.getElementById('panelRoot').classList.add('wide');
+  loadReceipts();
+}
+
+function formatDate(iso){
+  try{
+    const d = new Date(iso);
+    return d.toLocaleString('tr-TR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  }catch(e){ return iso; }
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+async function loadReceipts(){
+  const listEl = document.getElementById('receiptList');
+  const emptyEl = document.getElementById('receiptEmpty');
+  listEl.innerHTML = '<p class="receipt-empty">Yükleniyor...</p>';
+  emptyEl.style.display = 'none';
+
+  try{
+    const res = await fetch('/.netlify/functions/admin-receipts?password=' + encodeURIComponent(adminPassword));
+    const result = await res.json();
+
+    if(!res.ok || !result.ok){
+      listEl.innerHTML = '<p class="receipt-empty">Dekontlar yüklenemedi.</p>';
+      return;
+    }
+
+    const records = result.records || [];
+
+    if(records.length === 0){
+      listEl.innerHTML = '';
+      emptyEl.style.display = 'block';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    records.forEach(rec=>{
+      const item = document.createElement('div');
+      item.className = 'receipt-item';
+
+      const isImage = rec.mimeType && rec.mimeType.startsWith('image/');
+      const thumbHtml = isImage
+        ? `<img class="receipt-thumb" src="${rec.dataUrl}" alt="Dekont">`
+        : `<div class="receipt-thumb-icon">PDF</div>`;
+
+      item.innerHTML = `
+        ${thumbHtml}
+        <div class="receipt-info">
+          <p class="receipt-name">${escapeHtml(rec.filename || 'Dekont')}</p>
+          <p class="receipt-date">${formatDate(rec.submittedAt)}</p>
+          <div class="receipt-actions">
+            <a href="${rec.dataUrl}" target="_blank" rel="noopener">Görüntüle</a>
+            <a href="${rec.dataUrl}" download="${escapeHtml(rec.filename || 'dekont')}">İndir</a>
+            <button class="del-btn" data-key="${rec._key}">Sil</button>
+          </div>
+        </div>
+      `;
+      listEl.appendChild(item);
+    });
+
+    listEl.querySelectorAll('.del-btn').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const key = btn.getAttribute('data-key');
+        btn.textContent = '...';
+        try{
+          const delRes = await fetch('/.netlify/functions/admin-receipt-delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: adminPassword, key })
+          });
+          const delResult = await delRes.json();
+          if(delRes.ok && delResult.ok){
+            loadReceipts();
+          } else {
+            btn.textContent = 'Sil';
+          }
+        }catch(e){
+          btn.textContent = 'Sil';
+        }
+      });
+    });
+  }catch(e){
+    listEl.innerHTML = '<p class="receipt-empty">Dekontlar yüklenemedi.</p>';
+  }
+}
+
+showLogin();
+
+document.getElementById('submitLogin').addEventListener('click', async ()=>{
+  const pass = document.getElementById('adminPassInput').value;
+  const btn = document.getElementById('submitLogin');
+  btn.disabled = true;
+  try{
+    const res = await fetch('/.netlify/functions/admin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pass })
+    });
+    const result = await res.json();
+    if(res.ok && result.ok){
+      adminPassword = pass;
+      document.getElementById('loginError').classList.remove('show');
+      showPanel(result.config);
+    } else {
+      document.getElementById('loginError').classList.add('show');
+    }
+  }catch(e){
+    document.getElementById('loginError').classList.add('show');
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('adminPassInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') document.getElementById('submitLogin').click();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  document.getElementById('adminPassInput').value = '';
+  adminPassword = null;
+  showLogin();
+});
+
+document.getElementById('saveAdmin').addEventListener('click', async ()=>{
+  const newPass = document.getElementById('in-newpass').value.trim();
+  const payload = {
+    password: adminPassword,
+    newPassword: newPass,
+    fullname: document.getElementById('in-fullname').value.trim(),
+    bank: document.getElementById('in-bank').value.trim(),
+    iban: document.getElementById('in-iban').value.trim()
+  };
+
+  const saveBtn = document.getElementById('saveAdmin');
+  saveBtn.disabled = true;
+  try{
+    const res = await fetch('/.netlify/functions/admin-save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+    if(res.ok && result.ok){
+      if(newPass.length > 0){
+        adminPassword = newPass;
+      }
+      document.getElementById('in-newpass').value = '';
+      document.getElementById('saveMsg').classList.add('show');
+      setTimeout(()=> document.getElementById('saveMsg').classList.remove('show'), 2500);
+    } else {
+      alert(result.error || 'Kaydetme başarısız oldu.');
+    }
+  }catch(e){
+    alert('Kaydetme sırasında bir hata oluştu.');
+  }finally{
+    saveBtn.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
